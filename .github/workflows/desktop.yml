@@ -5,22 +5,25 @@ on:
   push:
     tags: ["v*"]
 
+permissions:
+  contents: write
+
 jobs:
   build:
     strategy:
       fail-fast: false
       matrix:
         include:
-          - name: macos-apple-silicon
+          - name: macOS-AppleSilicon
             os: macos-latest
             task: packageDmg
-          - name: macos-intel
+          - name: macOS-Intel
             os: macos-15-intel
             task: packageDmg
-          - name: windows
+          - name: Windows
             os: windows-latest
             task: packageMsi
-          - name: linux
+          - name: Linux
             os: ubuntu-latest
             task: packageDeb
     name: ${{ matrix.name }}
@@ -42,13 +45,42 @@ jobs:
       - name: Build installer
         run: |
           chmod +x gradlew
-          ./gradlew ${{ matrix.task }} --no-daemon
+          # The plugin portal occasionally hiccups; retry once.
+          ./gradlew ${{ matrix.task }} --no-daemon || ./gradlew ${{ matrix.task }} --no-daemon
+
+      - name: Name the installer by platform
+        run: |
+          mkdir -p out
+          for f in build/compose/binaries/main/dmg/*.dmg build/compose/binaries/main/msi/*.msi build/compose/binaries/main/deb/*.deb; do
+            [ -f "$f" ] || continue
+            cp "$f" "out/MediaGrab-${{ matrix.name }}.${f##*.}"
+          done
+          ls -la out
 
       - uses: actions/upload-artifact@v4
         with:
           name: MediaGrab-${{ matrix.name }}
-          path: |
-            desktop/build/compose/binaries/main/dmg/*.dmg
-            desktop/build/compose/binaries/main/msi/*.msi
-            desktop/build/compose/binaries/main/deb/*.deb
+          path: desktop/out/*
           if-no-files-found: error
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/')
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ls -la dist
+          gh release create "${GITHUB_REF_NAME}" dist/* \
+            --title "MediaGrab ${GITHUB_REF_NAME}" \
+            --notes-file .github/RELEASE_NOTES.md \
+            --latest

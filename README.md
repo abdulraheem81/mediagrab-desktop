@@ -1,0 +1,118 @@
+<p align="center">
+  <img src="desktop/icons/icon.png" width="112" alt="MediaGrab icon">
+</p>
+
+<h1 align="center">MediaGrab</h1>
+
+<p align="center">
+  Save video and audio from YouTube, Facebook, Instagram, TikTok, X and about 1,800 other sites<br>
+  as <b>MP4</b> or <b>MP3</b>, on <b>Windows</b>, <b>macOS</b> and <b>Linux</b>.
+</p>
+
+<p align="center">
+  <a href="https://github.com/abdulraheem81/mediagrab-desktop/releases/latest"><b>⬇ Download the latest version</b></a>
+</p>
+
+---
+
+## Features
+
+- **MP4 video** in Best, 1080p, 720p, 480p or 360p
+- **MP3 audio** at the highest quality, with cover art, title and artist tags
+- **Preview first:** see the title, channel and thumbnail before you download
+- **Copy and go:** copy a link in your browser, switch to MediaGrab, and it's already pasted in
+- **Several at once:** up to 3 downloads run side by side, with progress, time left, cancel and retry
+- **Download history:** open a finished file or show it in its folder with one click
+- **Stays working:** a built-in updater keeps the download engine current as sites change
+- **Private:** everything runs on your computer; your links aren't sent to any conversion website
+- **Light and dark mode** follow your system setting
+
+## Download and install
+
+Go to **[Releases](https://github.com/abdulraheem81/mediagrab-desktop/releases/latest)** and pick the file for your computer:
+
+| Your computer | File |
+| --- | --- |
+| Mac with **Apple Silicon** (M1, M2, M3, M4…) | `MediaGrab-macOS-AppleSilicon.dmg` |
+| Mac with **Intel** | `MediaGrab-macOS-Intel.dmg` |
+| **Windows** 10 / 11 | `MediaGrab-Windows.msi` |
+| **Linux** (Ubuntu, Debian, Mint, Pop!_OS…) | `MediaGrab-Linux.deb` |
+
+Not sure which Mac you have? Open the Apple menu  → **About This Mac**. "Chip: Apple M…" means Apple Silicon; "Processor: Intel" means Intel.
+
+### macOS
+
+1. Open the `.dmg` and drag **MediaGrab** into **Applications**.
+2. The first time, **right-click MediaGrab → Open**, then click **Open** again.
+   macOS asks because the app isn't signed with an Apple developer certificate yet. After that it opens normally.
+
+### Windows
+
+1. Double-click `MediaGrab-Windows.msi` and follow the installer. No admin rights needed.
+2. If **Windows protected your PC** appears, click **More info → Run anyway**.
+3. Start MediaGrab from the Start menu.
+
+### Linux
+
+```bash
+sudo apt install ./MediaGrab-Linux.deb
+```
+
+Then start **MediaGrab** from your app menu, or run `/opt/mediagrab/bin/MediaGrab`.
+
+## How to use
+
+1. **Copy** a video link (for example from YouTube's Share button or your browser's address bar).
+2. **Switch to MediaGrab.** The link is pasted in automatically. You can also paste it yourself.
+3. Choose **Video (MP4)** with a quality, or **Audio (MP3)**.
+4. Click **Download MP4 / MP3**, or press **Enter**.
+5. When it's done, click ▶ to play it, or the folder icon to see it in Finder / Explorer.
+
+**The first launch** sets up the download engine (about a minute, one time only). You'll see the progress at the top of the window.
+
+## Where your files go
+
+| | Windows | macOS | Linux |
+| --- | --- | --- | --- |
+| Videos (MP4) | `Videos\MediaGrab` | `Movies/MediaGrab` | `~/Videos/MediaGrab` |
+| Music (MP3) | `Music\MediaGrab` | `Music/MediaGrab` | `~/Music/MediaGrab` |
+
+To save somewhere else, open the **⋮** menu → **Change download folder…**
+
+## Troubleshooting
+
+| Problem | What to do |
+| --- | --- |
+| A site stopped working | **⋮ → Update download engine**, then try again. Sites change often; this fixes most problems. |
+| "YouTube asked to confirm you're not a bot" | Update the engine, or wait a while and try again. |
+| "That quality isn't available" | Pick **Best**. |
+| "This video needs a login" | Private, members-only and age-restricted videos aren't supported. |
+| Setup failed on first launch | Check your internet connection and click **Retry** in the red banner. |
+| Mac says the app "can't be opened" | Right-click the app → **Open** (see install steps above). |
+
+## Under the hood
+
+MediaGrab is built with Kotlin and Compose Multiplatform, and uses
+[yt-dlp](https://github.com/yt-dlp/yt-dlp) for downloading, [ffmpeg](https://ffmpeg.org) for
+converting, and [Deno](https://deno.com) to handle YouTube. These are fetched for your system
+on first launch and kept in the app's data folder.
+
+### Build from source
+
+Requires JDK 17 or newer.
+
+```bash
+cd desktop
+./gradlew run            # run the app
+./gradlew packageDmg     # macOS installer   (on a Mac)
+./gradlew packageMsi     # Windows installer (on Windows)
+./gradlew packageDeb     # Linux installer   (on Linux)
+```
+
+Pushing a tag such as `v1.0.1` makes GitHub Actions build all four installers and publish a new release.
+Developer notes are in [desktop/README.md](desktop/README.md).
+
+## Licence and fair use
+
+MediaGrab is released under GPL-3.0. Only download content you own or have permission to save,
+and respect each site's terms of service.

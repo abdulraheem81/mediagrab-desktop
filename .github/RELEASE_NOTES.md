@@ -1,0 +1,31 @@
+## Download
+
+| Your computer | File |
+| --- | --- |
+| **Mac with Apple Silicon** (M1, M2, M3, M4…) | `MediaGrab-macOS-AppleSilicon.dmg` |
+| **Mac with Intel** | `MediaGrab-macOS-Intel.dmg` |
+| **Windows 10 / 11** | `MediaGrab-Windows.msi` |
+| **Linux** (Ubuntu, Debian, Mint…) | `MediaGrab-Linux.deb` |
+
+Not sure which Mac you have?  → About This Mac. "Chip: Apple M…" means Apple Silicon.
+
+## What's in this release
+
+- Save video as **MP4** (Best, 1080p, 720p, 480p, 360p) or audio as **MP3** with cover art and tags
+- Works with YouTube, Facebook, Instagram, TikTok, X and about 1,800 other sites
+- Copy a link, switch to MediaGrab: it's pasted in automatically
+- Preview with title, channel and thumbnail before downloading
+- Up to 3 downloads at once, with progress, time left, cancel and retry
+- **Update download engine** in the ⋮ menu keeps up with site changes
+
+The first launch downloads the download engine (yt-dlp, ffmpeg and Deno) once; that takes a minute.
+
+## First-time open
+
+These installers aren't code-signed yet, so your system will warn you once:
+
+- **Mac:** open the .dmg, drag MediaGrab to Applications, then **right-click → Open → Open**.
+- **Windows:** if SmartScreen appears, click **More info → Run anyway**.
+- **Linux:** `sudo apt install ./MediaGrab-Linux.deb`
+
+See the [README](https://github.com/abdulraheem81/mediagrab-desktop#readme) for full instructions.
