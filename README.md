@@ -6,7 +6,7 @@
 
 <p align="center">
   Save video and audio from YouTube, Facebook, Instagram, TikTok, X and about 1,800 other sites<br>
-  as <b>MP4</b> or <b>MP3</b>, on <b>Windows</b>, <b>macOS</b> and <b>Linux</b>.
+  as <b>MP4</b> or <b>MP3</b>, on <b>Windows</b>, <b>macOS</b>, <b>Linux</b> and <b>Android</b>.
 </p>
 
 <p align="center">
@@ -20,7 +20,7 @@
 - **MP4 video** in Best, 1080p, 720p, 480p or 360p
 - **MP3 audio** at the highest quality, with cover art, title and artist tags
 - **Preview first:** see the title, channel and thumbnail before you download
-- **Copy and go:** copy a link in your browser, switch to MediaGrab, and it's already pasted in
+- **Copy and go:** copy a link in your browser, switch to MediaGrab, and it's already pasted in (on Android, use **Share → MediaGrab** from any app)
 - **Several at once:** up to 3 downloads run side by side, with progress, time left, cancel and retry
 - **Download history:** open a finished file or show it in its folder with one click
 - **Stays working:** a built-in updater keeps the download engine current as sites change
@@ -29,14 +29,17 @@
 
 ## Download and install
 
-Go to **[Releases](https://github.com/abdulraheem81/mediagrab-desktop/releases/latest)** and pick the file for your computer:
+Go to **[Releases](https://github.com/abdulraheem81/mediagrab-desktop/releases/latest)** and pick the file for your device:
 
-| Your computer | File |
+| Your device | File |
 | --- | --- |
 | Mac with **Apple Silicon** (M1, M2, M3, M4…) | `MediaGrab-macOS-AppleSilicon.dmg` |
 | Mac with **Intel** | `MediaGrab-macOS-Intel.dmg` |
 | **Windows** 10 / 11 | `MediaGrab-Windows.msi` |
 | **Linux** (Ubuntu, Debian, Mint, Pop!_OS…) | `MediaGrab-Linux.deb` |
+| **Android** phone, Android 10 or newer (almost every phone) | `MediaGrab-Android-arm64.apk` |
+| Older 32-bit Android phone | `MediaGrab-Android-armv7.apk` |
+| Not sure which Android file | `MediaGrab-Android-universal.apk` (bigger, works on all) |
 
 Not sure which Mac you have? Open the Apple menu  → **About This Mac**. "Chip: Apple M…" means Apple Silicon; "Processor: Intel" means Intel.
 
@@ -60,6 +63,15 @@ sudo apt install ./MediaGrab-Linux.deb
 
 Then start **MediaGrab** from your app menu, or run `/opt/mediagrab/bin/MediaGrab`.
 
+### Android
+
+1. Download the APK on your phone and open it.
+2. When Android asks, allow **Install unknown apps** for your browser or file manager, then tap **Install**.
+3. To download from YouTube, TikTok and other apps, tap **Share → MediaGrab**.
+
+Saved videos appear in your gallery (`Movies/MediaGrab`) and songs in your music player (`Music/MediaGrab`).
+The Android app shows ads; the desktop apps don't.
+
 ## How to use
 
 1. **Copy** a video link (for example from YouTube's Share button or your browser's address bar).
@@ -72,12 +84,12 @@ Then start **MediaGrab** from your app menu, or run `/opt/mediagrab/bin/MediaGra
 
 ## Where your files go
 
-| | Windows | macOS | Linux |
-| --- | --- | --- | --- |
-| Videos (MP4) | `Videos\MediaGrab` | `Movies/MediaGrab` | `~/Videos/MediaGrab` |
-| Music (MP3) | `Music\MediaGrab` | `Music/MediaGrab` | `~/Music/MediaGrab` |
+| | Windows | macOS | Linux | Android |
+| --- | --- | --- | --- | --- |
+| Videos (MP4) | `Videos\MediaGrab` | `Movies/MediaGrab` | `~/Videos/MediaGrab` | `Movies/MediaGrab` |
+| Music (MP3) | `Music\MediaGrab` | `Music/MediaGrab` | `~/Music/MediaGrab` | `Music/MediaGrab` |
 
-To save somewhere else, open the **⋮** menu → **Change download folder…**
+On desktop, to save somewhere else, open the **⋮** menu → **Change download folder…**
 
 ## Troubleshooting
 
@@ -89,10 +101,11 @@ To save somewhere else, open the **⋮** menu → **Change download folder…**
 | "This video needs a login" | Private, members-only and age-restricted videos aren't supported. |
 | Setup failed on first launch | Check your internet connection and click **Retry** in the red banner. |
 | Mac says the app "can't be opened" | Right-click the app → **Open** (see install steps above). |
+| Android says "App not installed" | Uninstall the old MediaGrab first, then install the new APK. |
 
 ## Under the hood
 
-MediaGrab is built with Kotlin and Compose Multiplatform, and uses
+MediaGrab is built with Kotlin: Compose Multiplatform on desktop ([desktop/](desktop)) and Jetpack Compose on Android ([android/](android)). It uses
 [yt-dlp](https://github.com/yt-dlp/yt-dlp) for downloading, [ffmpeg](https://ffmpeg.org) for
 converting, and [Deno](https://deno.com) to handle YouTube. These are fetched for your system
 on first launch and kept in the app's data folder.
@@ -107,9 +120,12 @@ cd desktop
 ./gradlew packageDmg     # macOS installer   (on a Mac)
 ./gradlew packageMsi     # Windows installer (on Windows)
 ./gradlew packageDeb     # Linux installer   (on Linux)
+
+cd android
+./gradlew assembleRelease   # Android APKs (needs the Android SDK)
 ```
 
-Pushing a tag such as `v1.0.1` makes GitHub Actions build all four installers and publish a new release.
+Pushing a tag such as `v1.0.1` makes GitHub Actions build all the installers and APKs and publish a new release.
 Developer notes are in [desktop/README.md](desktop/README.md).
 
 ## Licence and fair use

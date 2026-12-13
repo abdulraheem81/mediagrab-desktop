@@ -1,4 +1,4 @@
-name: Desktop builds
+name: Build and release
 
 on:
   workflow_dispatch:
@@ -68,9 +68,48 @@ jobs:
           path: desktop/out/*
           if-no-files-found: error
 
+  android:
+    name: Android
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: android
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: android-actions/setup-android@v3
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Build APKs
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleRelease --no-daemon || ./gradlew assembleRelease --no-daemon
+
+      - name: Name the APKs
+        run: |
+          mkdir -p out
+          d=app/build/outputs/apk/release
+          cp "$d/app-arm64-v8a-release.apk"   out/MediaGrab-Android-arm64.apk
+          cp "$d/app-armeabi-v7a-release.apk" out/MediaGrab-Android-armv7.apk
+          cp "$d/app-universal-release.apk"   out/MediaGrab-Android-universal.apk
+          ls -la out
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MediaGrab-Android
+          path: android/out/*
+          if-no-files-found: error
+
   release:
     if: startsWith(github.ref, 'refs/tags/') || inputs.version != ''
-    needs: build
+    needs: [build, android]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -86,8 +125,14 @@ jobs:
           VERSION: ${{ inputs.version || github.ref_name }}
         run: |
           ls -la dist
-          gh release create "$VERSION" dist/* \
-            --target "$GITHUB_SHA" \
-            --title "MediaGrab $VERSION" \
-            --notes-file .github/RELEASE_NOTES.md \
-            --latest
+          if gh release view "$VERSION" >/dev/null 2>&1; then
+            # Release already exists: replace/add its files and refresh the notes.
+            gh release upload "$VERSION" dist/* --clobber
+            gh release edit "$VERSION" --notes-file .github/RELEASE_NOTES.md --latest
+          else
+            gh release create "$VERSION" dist/* \
+              --target "$GITHUB_SHA" \
+              --title "MediaGrab $VERSION" \
+              --notes-file .github/RELEASE_NOTES.md \
+              --latest
+          fi
