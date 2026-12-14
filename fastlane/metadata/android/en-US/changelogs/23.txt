@@ -1,0 +1,3 @@
+First F-Droid release.
+• No ads and no Google libraries
+• New app ID: io.github.abdulraheem81.mediagrab

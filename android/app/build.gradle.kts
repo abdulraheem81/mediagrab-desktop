@@ -1,60 +1,51 @@
+import com.android.build.api.variant.FilterConfiguration
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
     id("org.jetbrains.kotlin.plugin.compose")
 }
 
-// Your AdMob app ID (AdMob console > Apps > View all apps > App ID).
-val releaseAdmobAppId = "ca-app-pub-4164230951252828~5515241666"
+// Base version. Each per-CPU APK gets versionCode = base * 10 + the ABI's number below,
+// so F-Droid (and Android) can tell the builds apart.
+val baseVersionCode = 2
+val abiCodes = mapOf("armeabi-v7a" to 1, "arm64-v8a" to 2, "x86" to 3, "x86_64" to 4)
 
-// The ads SDK crashes the app at launch on a malformed app ID, so refuse to package a
-// release with one. Debug builds use Google's test ID and are unaffected.
-val checkAdmobAppId by tasks.registering {
-    doLast {
-        require(Regex("""ca-app-pub-\d{16}~\d{10}""").matches(releaseAdmobAppId)) {
-            "AdMob app ID '$releaseAdmobAppId' is malformed: it needs 16 digits, '~', then 10 digits. " +
-                "Copy the exact value from the AdMob console."
-        }
-    }
-}
-tasks.matching { it.name == "preReleaseBuild" }.configureEach { dependsOn(checkAdmobAppId) }
+// `-Pabi=arm64-v8a` builds just that one APK (F-Droid builds each ABI separately).
+// Without it, all ABIs plus a universal APK are built (GitHub releases).
+val singleAbi: String? = providers.gradleProperty("abi").orNull
+// F-Droid signs APKs itself, so its builds (`-Pfdroid`) are left unsigned.
+val isFdroidBuild = providers.gradleProperty("fdroid").isPresent
 
 android {
     namespace = "com.transcode.app"
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.transcode.app"
+        // Unique ID tied to the developer's GitHub domain, as F-Droid asks for.
+        applicationId = "io.github.abdulraheem81.mediagrab"
         minSdk = 29
         targetSdk = 36
-        versionCode = 1
-        versionName = "1.0"
-
-        ndk {
-            abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86", "x86_64")
-        }
+        versionCode = baseVersionCode
+        versionName = "1.0.1"
     }
 
     splits {
         abi {
             isEnable = true
             reset()
-            include("arm64-v8a", "armeabi-v7a", "x86", "x86_64")
-            isUniversalApk = true
+            if (singleAbi != null) include(singleAbi) else include(*abiCodes.keys.toTypedArray())
+            isUniversalApk = singleAbi == null
         }
     }
 
     buildTypes {
-        debug {
-            // Google's official test app ID: always serves test ads, safe to tap.
-            manifestPlaceholders["admobAppId"] = "ca-app-pub-3940256099942544~3347511713"
-        }
         release {
-            // Your AdMob app ID (AdMob console > Apps > View all apps > App ID).
-            manifestPlaceholders["admobAppId"] = releaseAdmobAppId
             isMinifyEnabled = false
-            // Signed with the debug key so the release APK is installable out of the box.
-            signingConfig = signingConfigs.getByName("debug")
+            if (!isFdroidBuild) {
+                // Signed with the debug key so GitHub release APKs install out of the box.
+                signingConfig = signingConfigs.getByName("debug")
+            }
         }
     }
 
@@ -72,6 +63,21 @@ android {
         jniLibs {
             // The yt-dlp/python/ffmpeg binaries are executed from disk, so they must be extracted.
             useLegacyPackaging = true
+        }
+    }
+
+    dependenciesInfo {
+        // F-Droid can't read Google's encrypted dependency metadata block.
+        includeInApk = false
+        includeInBundle = false
+    }
+}
+
+androidComponents {
+    onVariants { variant ->
+        variant.outputs.forEach { output ->
+            val abi = output.filters.find { it.filterType == FilterConfiguration.FilterType.ABI }?.identifier
+            output.versionCode.set(baseVersionCode * 10 + (abiCodes[abi] ?: 0))
         }
     }
 }
@@ -98,8 +104,4 @@ dependencies {
     implementation("androidx.compose.material3:material3")
     implementation("androidx.compose.material:material-icons-extended")
     implementation("io.coil-kt:coil-compose:2.7.0")
-
-    // AdMob + Google's consent (UMP) SDK, which play-services-ads 25.x pulls in.
-    implementation("com.google.android.gms:play-services-ads:25.5.0")
-    implementation("com.google.android.ump:user-messaging-platform:4.0.0")
 }

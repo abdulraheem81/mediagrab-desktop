@@ -60,22 +60,11 @@ Install to a connected phone:
 To install on a phone without a cable, copy the `arm64-v8a` APK across and open it; Android will
 ask you to allow installing from unknown sources.
 
-## Ads (AdMob)
+## No ads
 
-- **Banner** pinned to the bottom of the screen (anchored adaptive).
-- **Interstitial** after a download finishes. It's paced so it never shows on the first download
-  and at most once every 3 minutes, and it never holds up the download itself.
-- **Consent:** Google's UMP SDK shows the GDPR consent form to EEA/UK users before any ad
-  loads, and adds "Privacy & ad settings" to the ⋮ menu where it's required.
-
-| Build | App ID | Ad units |
-| --- | --- | --- |
-| Debug | Google's test ID | Google's test units (safe to tap) |
-| Release | `releaseAdmobAppId` in [app/build.gradle.kts](app/build.gradle.kts) | Live units in [AdIds.kt](app/src/main/java/com/transcode/app/ads/AdIds.kt) |
-
-The release build checks the app ID's format and refuses to build if it's wrong, because the
-ads SDK crashes the app at launch on a malformed ID. Don't tap your own live ads — AdMob treats
-that as invalid traffic and can suspend the account.
+MediaGrab has no ads, analytics or Google libraries, so it qualifies for F-Droid.
+F-Droid builds each CPU type separately with `-Pabi=<abi> -Pfdroid` (see
+[`fdroid/`](../fdroid) for the metadata); `-Pfdroid` leaves the APK unsigned for F-Droid to sign.
 
 ## Release build
 

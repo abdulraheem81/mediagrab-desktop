@@ -1,0 +1,19 @@
+MediaGrab saves video and audio from YouTube, Facebook, Instagram, TikTok, X, Reddit, Vimeo, SoundCloud and about 1,800 other sites, right on your phone.
+
+<b>Features</b>
+<ul>
+<li>Video as <b>MP4</b>: Best, 1080p, 720p, 480p or 360p</li>
+<li>Audio as <b>MP3</b> at the highest quality, with cover art and tags</li>
+<li>Use <b>Share → MediaGrab</b> from any app, or paste a link</li>
+<li>Preview the title, channel and thumbnail before downloading</li>
+<li>Downloads keep running in the background, with progress, cancel and retry</li>
+<li>Files appear in your gallery and music player (Movies/MediaGrab and Music/MediaGrab)</li>
+<li>No storage permission needed, no ads, no tracking</li>
+<li>Built-in engine updater keeps up when sites change</li>
+</ul>
+
+MediaGrab runs the open-source <a href="https://github.com/yt-dlp/yt-dlp">yt-dlp</a> engine with ffmpeg directly on your device. Your links are never sent to a conversion website.
+
+Desktop versions for Windows, macOS and Linux are available on the project's GitHub page.
+
+Only download content you own or have permission to save, and respect each site's terms of service.

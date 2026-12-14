@@ -12,7 +12,12 @@
 
 Not sure which Mac you have?  → About This Mac. "Chip: Apple M…" means Apple Silicon.
 
-## What's in this release
+## New in 1.0.1
+
+- **Android: no more ads.** MediaGrab is now fully free and open source (GPL-3.0), with no Google libraries, ready for F-Droid.
+- **Android: new app ID** (`io.github.abdulraheem81.mediagrab`). If you installed 1.0.0, uninstall it first.
+
+## What MediaGrab does
 
 - Save video as **MP4** (Best, 1080p, 720p, 480p, 360p) or audio as **MP3** with cover art and tags
 - Works with YouTube, Facebook, Instagram, TikTok, X and about 1,800 other sites
