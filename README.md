@@ -24,8 +24,7 @@
 - **Several at once:** up to 3 downloads run side by side, with progress, time left, cancel and retry
 - **Download history:** open a finished file or show it in its folder with one click
 - **Stays working:** a built-in updater keeps the download engine current as sites change
-- **Private:** everything runs on your device; your links aren't sent to any conversion website
-- **Free and open source:** no ads, no tracking, GPL-3.0
+- **Private:** everything runs on your computer; your links aren't sent to any conversion website
 - **Light and dark mode** follow your system setting
 
 ## Download and install
@@ -71,8 +70,7 @@ Then start **MediaGrab** from your app menu, or run `/opt/mediagrab/bin/MediaGra
 3. To download from YouTube, TikTok and other apps, tap **Share → MediaGrab**.
 
 Saved videos appear in your gallery (`Movies/MediaGrab`) and songs in your music player (`Music/MediaGrab`).
-**F-Droid:** MediaGrab is being submitted to [F-Droid](https://f-droid.org), so you'll be able to install and update it from there.
-If you installed v1.0.0, uninstall it first: from v1.0.1 the app has a new ID (`io.github.abdulraheem81.mediagrab`).
+The Android app shows ads; the desktop apps don't.
 
 ## How to use
 
@@ -103,7 +101,7 @@ On desktop, to save somewhere else, open the **⋮** menu → **Change download 
 | "This video needs a login" | Private, members-only and age-restricted videos aren't supported. |
 | Setup failed on first launch | Check your internet connection and click **Retry** in the red banner. |
 | Mac says the app "can't be opened" | Right-click the app → **Open** (see install steps above). |
-| Android says "App not installed" | Uninstall the old MediaGrab first, then install the new APK. Builds from GitHub and F-Droid are signed differently, so you can't update one with the other. |
+| Android says "App not installed" | Uninstall the old MediaGrab first, then install the new APK. |
 
 ## Under the hood
 
@@ -132,5 +130,5 @@ Developer notes are in [desktop/README.md](desktop/README.md).
 
 ## Licence and fair use
 
-MediaGrab is free software under the [GPL-3.0](LICENSE). Only download content you own or have permission to save,
+MediaGrab is released under GPL-3.0. Only download content you own or have permission to save,
 and respect each site's terms of service.

@@ -7,7 +7,7 @@ plugins {
 }
 
 group = "com.transcode"
-version = "1.0.1"
+version = "1.0.0"
 
 kotlin {
     jvmToolchain(17)
@@ -39,7 +39,7 @@ compose.desktop {
                 TargetFormat.Rpm,
             )
             packageName = "MediaGrab"
-            packageVersion = "1.0.1"
+            packageVersion = "1.0.0"
             description = "Save video and audio from YouTube and 1,800 other sites as MP4 or MP3"
             vendor = "MediaGrab"
             copyright = "GPL-3.0"

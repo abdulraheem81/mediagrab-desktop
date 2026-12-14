@@ -9,6 +9,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
+import com.transcode.app.ads.Ads
 import com.transcode.app.ui.MainScreen
 import com.transcode.app.ui.MainViewModel
 import com.transcode.app.ui.MediaGrabTheme
@@ -29,8 +30,11 @@ class MainActivity : ComponentActivity() {
             notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
         }
 
+        // GDPR consent gate; initializes the ads SDK once consent allows it.
+        Ads.gatherConsentAndInit(this)
+
         setContent {
-            MediaGrabTheme { MainScreen(vm) }
+            MediaGrabTheme { MainScreen(vm, onPrivacyOptions = { Ads.showPrivacyOptions(this) }) }
         }
     }
 

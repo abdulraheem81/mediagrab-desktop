@@ -1,5 +1,6 @@
 package com.transcode.app.ui
 
+import android.app.Activity
 import android.content.ActivityNotFoundException
 import android.content.ClipboardManager
 import android.content.Context
@@ -15,6 +16,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -76,6 +78,9 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
 import com.transcode.app.Links
+import com.transcode.app.ads.Ads
+import com.transcode.app.ads.BannerAd
+import com.transcode.app.ads.InterstitialAds
 import com.transcode.app.engine.DownloadItem
 import com.transcode.app.engine.Engine
 import com.transcode.app.engine.Mode
@@ -85,14 +90,17 @@ import com.transcode.app.engine.isTerminal
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MainScreen(vm: MainViewModel) {
+fun MainScreen(vm: MainViewModel, onPrivacyOptions: () -> Unit) {
     val input by vm.input.collectAsStateWithLifecycle()
     val downloads by vm.downloads.collectAsStateWithLifecycle()
     val engine by vm.engine.collectAsStateWithLifecycle()
     val message by vm.message.collectAsStateWithLifecycle()
     val updating by vm.updating.collectAsStateWithLifecycle()
+    val privacyRequired by Ads.privacyOptionsRequired.collectAsStateWithLifecycle()
+    val canRequestAds by Ads.canRequestAds.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
     val context = LocalContext.current
+    val activity = context as? Activity
 
     LaunchedEffect(message) {
         message?.let {
@@ -102,7 +110,24 @@ fun MainScreen(vm: MainViewModel) {
         }
     }
 
+    // Preload an interstitial once ads are allowed, so it's ready when a download finishes.
+    LaunchedEffect(canRequestAds) {
+        if (canRequestAds) InterstitialAds.preload(context)
+    }
+
+    // Fire the (paced) interstitial each time a download newly reaches DONE while on screen.
+    val seenDone = remember { mutableStateOf<Set<String>?>(null) }
+    LaunchedEffect(downloads) {
+        val doneNow = downloads.filter { it.status == Status.DONE }.map { it.id }.toSet()
+        val previous = seenDone.value
+        seenDone.value = doneNow
+        if (previous != null && activity != null && (doneNow - previous).isNotEmpty()) {
+            InterstitialAds.onDownloadFinished(activity)
+        }
+    }
+
     Scaffold(
+        bottomBar = { BannerAd(Modifier.navigationBarsPadding()) },
         topBar = {
             TopAppBar(
                 title = { Text("MediaGrab", fontWeight = FontWeight.Bold) },
@@ -119,6 +144,12 @@ fun MainScreen(vm: MainViewModel) {
                             text = { Text("Clear finished") },
                             onClick = { open = false; vm.clearFinished() },
                         )
+                        if (privacyRequired) {
+                            DropdownMenuItem(
+                                text = { Text("Privacy & ad settings") },
+                                onClick = { open = false; onPrivacyOptions() },
+                            )
+                        }
                         DropdownMenuItem(
                             text = { Text("Engine: ${Engine.version(context) ?: "…"}") },
                             enabled = false,
